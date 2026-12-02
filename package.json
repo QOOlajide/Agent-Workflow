@@ -28,6 +28,7 @@
     "@radix-ui/react-progress": "^1.1.2",
     "@radix-ui/react-slot": "^1.1.2",
     "@radix-ui/react-toast": "^1.2.6",
+    "@sentry/nextjs": "^11.21.0",
     "@xyflow/react": "^12.9.0",
     "cheerio": "^1.2.0",
     "class-variance-authority": "^0.7.1",
@@ -48,6 +49,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@playwright/test": "^1.65.2",
     "@types/jest": "^29.5.14",
     "@types/node": "^20",
     "@types/react": "^19",
