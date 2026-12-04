@@ -1,12 +1,14 @@
 "use client";
 
 import {
+  useEffect,
   useState,
   useRef,
   type FormEvent,
   type ChangeEvent,
 } from "react";
 import { useRouter } from "next/navigation";
+import { careerMetrics } from "@/lib/career-metrics";
 import {
   Upload,
   FileText,
@@ -70,6 +72,13 @@ function Pills({
 export function OnboardingForm() {
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
+  // Set after mount (not during render) so the time-to-submit metric starts
+  // when the form appears.
+  const mountedAt = useRef<number | null>(null);
+
+  useEffect(() => {
+    mountedAt.current = performance.now();
+  }, []);
 
   const [resume, setResume] = useState<{
     name: string;
@@ -91,14 +100,24 @@ export function OnboardingForm() {
     setResume({ name: "Resume.pdf", sample: true });
     setRoles(sampleRoles.slice(0, 3));
     setError("");
+    careerMetrics.resumeSelected("sample");
   }
 
   function handleUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const validType = /\.(pdf|docx)$/i.test(file.name);
-    if (!validType || file.size > MAX_FILE_BYTES || file.size === 0) {
+    const rejection =
+      file.size === 0
+        ? "empty"
+        : !/\.(pdf|docx)$/i.test(file.name)
+          ? "type"
+          : file.size > MAX_FILE_BYTES
+            ? "size"
+            : null;
+
+    if (rejection) {
+      careerMetrics.resumeRejected(rejection);
       setError("Choose a non-empty PDF or DOCX file up to 10 MB.");
       event.target.value = "";
       return;
@@ -107,6 +126,7 @@ export function OnboardingForm() {
     setResume({ name: file.name, sample: false });
     setRoles([]);
     setError("");
+    careerMetrics.resumeSelected("upload");
   }
 
   function addRole() {
@@ -117,6 +137,7 @@ export function OnboardingForm() {
     setRoles((previous) => [...new Set([...previous, value])]);
     setCustom("");
     setAdding(false);
+    careerMetrics.customRoleAdded();
   }
 
   // Location is only required when at least one non-remote option is chosen.
@@ -138,8 +159,18 @@ export function OnboardingForm() {
         "career-agent-demo-preferences",
         JSON.stringify({ location, work, sponsor, levels, roles })
       );
+      careerMetrics.submitted({
+        requiresSponsorship: sponsor === "Yes",
+        workArrangementCount: work.length,
+        levelCount: levels.length,
+        roleCount: roles.length,
+      });
+      if (mountedAt.current !== null) {
+        careerMetrics.timeToSubmit(performance.now() - mountedAt.current);
+      }
       router.push(AFTER_ONBOARDING_PATH);
     } catch {
+      careerMetrics.storageFailed();
       setError("Could not save demo preferences. Please try again.");
       setPending(false);
     }
