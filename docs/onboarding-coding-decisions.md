@@ -1,6 +1,8 @@
 # Onboarding page: the five most important lines
 
-Source: `src/app/onboarding/page.tsx`. Listed in the order they appear in the file.
+> **Superseded:** these five lines are from the first onboarding page. It has since been replaced by the design-reference port in `src/components/career/onboarding-form.tsx`. Kept as a record.
+
+Source (first version): `src/app/onboarding/page.tsx`. Listed in the order they appear in the file.
 
 ## 1. The client boundary
 

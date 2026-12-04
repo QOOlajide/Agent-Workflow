@@ -1,6 +1,8 @@
 # Onboarding page: design and engineering decisions
 
-Source: `src/app/onboarding/page.tsx`. Each decision is one sentence, tied to a frontend or UX principle.
+> **Superseded:** this describes the first onboarding page. It has since been replaced by the design-reference port in `src/components/career/onboarding-form.tsx` (upload-first, `fieldset` groups, redirect to `/workflow`). Kept as a record of the earlier decisions.
+
+Source (first version): `src/app/onboarding/page.tsx`. Each decision is one sentence, tied to a frontend or UX principle.
 
 ## Structure and flow
 
@@ -40,7 +42,7 @@ Source: `src/app/onboarding/page.tsx`. Each decision is one sentence, tied to a 
 - **`SelectionPill` is its own component.** One reusable piece keeps look and behavior identical everywhere (consistency, Nielsen heuristic 4).
 - **`handleSubmit` calls `preventDefault()` and builds a typed object.** The page handles the submit in JS without a full page reload, and the payload is already shaped for later persistence (SPA form handling).
 - **The page is a client component (`"use client"`).** It uses `useState` and event handlers, which only exist in the browser (React Server vs Client Components).
-- **Theme tokens (`bg-background`, `border-border`, `text-muted-foreground`) instead of hard-coded colors.** Semantic tokens keep the page consistent with the app theme and make dark mode a single change (design tokens).
+- **Semantic color names (`bg-background`, `text-foreground`, `border-border`, `text-muted-foreground`) instead of hard-coded colors.** The intent is design tokens, where one change restyles the page. In practice only `background` and `foreground` are defined in `tailwind.config.ts`; `border`, `muted-foreground` and `ring` are not, so those classes currently produce no CSS and fall back to Tailwind defaults (to be fixed when we add scoped tokens).
 - **Apostrophes are written as `&apos;`.** The project's lint rule `react/no-unescaped-entities` fails the production build otherwise (build-time quality gate).
 
 ## Accessibility

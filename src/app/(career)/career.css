@@ -1,0 +1,486 @@
+/*
+ * Career agent theme (landing + onboarding).
+ *
+ * Every rule is scoped under `.theme-career` so it cannot leak into the
+ * workflow canvas (/workflow) or the Review node, which keep the global
+ * dark theme.
+ */
+
+.theme-career {
+  min-height: 100vh;
+  background: #f8f8f4;
+  color: #20221e;
+  font-family: Arial, Helvetica, sans-serif;
+  color-scheme: light;
+}
+
+.theme-career button:not(:disabled) {
+  cursor: pointer;
+}
+
+.theme-career a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.theme-career button:focus-visible,
+.theme-career a:focus-visible,
+.theme-career input:focus-visible {
+  outline: 2px solid #64836b;
+  outline-offset: 3px;
+}
+
+.theme-career h1,
+.theme-career h2,
+.theme-career h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+
+.theme-career .muted {
+  color: #62695e;
+}
+
+/* Header */
+.theme-career .site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 23px 6%;
+  border-bottom: 1px solid #e5e6df;
+  gap: 16px;
+}
+
+.theme-career .brand {
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.theme-career .logo {
+  width: 21px;
+  height: 21px;
+  border: 5px solid #334d3b;
+  border-right-color: #a6b6a0;
+  border-radius: 50%;
+  transform: rotate(-35deg);
+}
+
+.theme-career .secondary {
+  border: 1px solid #cdd1c8;
+  border-radius: 7px;
+  padding: 8px 15px;
+}
+
+/* Hero and onboarding backdrop */
+.theme-career .hero,
+.theme-career .onboarding {
+  position: relative;
+  isolation: isolate;
+}
+
+.theme-career .hero::before,
+.theme-career .onboarding::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5% 10% auto;
+  height: 400px;
+  background: radial-gradient(ellipse, #dce7d78c, transparent 70%);
+  filter: blur(35px);
+  pointer-events: none;
+}
+
+.theme-career .hero {
+  text-align: center;
+  padding: 68px 20px 36px;
+}
+
+.theme-career .eyebrow {
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #59705c;
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+
+.theme-career .hero h1 {
+  font-size: clamp(36px, 6.4vw, 65px);
+  line-height: 1.04;
+  letter-spacing: -2.5px;
+  max-width: 680px;
+  margin: 0 auto 23px;
+}
+
+.theme-career .hero h1 em {
+  color: #49634d;
+}
+
+.theme-career .hero-copy {
+  max-width: 490px;
+  margin: 0 auto 25px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #62695e;
+}
+
+/* Buttons and cards */
+.theme-career .primary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: #293f30;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 16px 29px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 3px 6px #20352315;
+}
+
+.theme-career .primary:hover:not(:disabled) {
+  background: #354e3c;
+}
+
+.theme-career .primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.theme-career .glass {
+  background: #ffffffed;
+  border: 1px solid #e0e4dc;
+  border-radius: 14px;
+  box-shadow: 0 15px 55px #24352913;
+  backdrop-filter: blur(16px);
+}
+
+.theme-career .activity {
+  max-width: 475px;
+  margin: 32px auto 0;
+  padding: 19px 22px;
+  text-align: left;
+}
+
+.theme-career .tile {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: #eaf0e6;
+  color: #36533e;
+  border-radius: 9px;
+}
+
+.theme-career .event {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 0;
+  border-bottom: 1px solid #f0f1ee;
+}
+
+.theme-career .event:last-child {
+  border: 0;
+  padding-bottom: 1px;
+}
+
+.theme-career .event-icon {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  background: #f1f4ef;
+  color: #648069;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+/* Product demo */
+.theme-career .demo-section {
+  text-align: center;
+  padding: 52px 22px;
+  background: linear-gradient(180deg, #eff2e9, #f8f8f4);
+  border-top: 1px solid #e4e8df;
+}
+
+.theme-career .demo-section h2,
+.theme-career .activation h2 {
+  font-size: clamp(29px, 4.5vw, 43px);
+  line-height: 1.12;
+  letter-spacing: -1.3px;
+}
+
+.theme-career .segments {
+  display: flex;
+  max-width: 480px;
+  margin: 25px auto 17px;
+  gap: 5px;
+  background: #e4e9df;
+  padding: 4px;
+  border-radius: 9px;
+}
+
+.theme-career .segments button {
+  flex: 1;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  padding: 11px 5px;
+  color: #52634e;
+  font-size: 13px;
+}
+
+.theme-career .segments button[aria-pressed="true"] {
+  background: white;
+  color: #293f30;
+  font-weight: 600;
+  box-shadow: 0 2px 6px #293f3010;
+}
+
+.theme-career .preview {
+  max-width: 570px;
+  margin: auto;
+  padding: 20px;
+  text-align: left;
+}
+
+.theme-career .match {
+  font-size: 11px;
+  color: #49634d;
+  background: #eff4eb;
+  padding: 7px 9px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.theme-career .demo-panel {
+  padding-top: 19px;
+  min-height: 300px;
+}
+
+.theme-career .demo-panel h3 {
+  font-size: 23px;
+  margin-bottom: 9px;
+}
+
+.theme-career .detail {
+  border: 1px solid #e4e8df;
+  border-radius: 8px;
+  padding: 13px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.theme-career .detail small {
+  display: block;
+  font-size: 10px;
+  color: #52634e;
+  margin-bottom: 6px;
+}
+
+.theme-career .final-cta {
+  text-align: center;
+  padding: 45px 20px 52px;
+  border-top: 1px solid #e1e5dc;
+}
+
+.theme-career .site-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 21px 6%;
+  border-top: 1px solid #e1e5dc;
+  color: #62695e;
+  font-size: 11px;
+}
+
+/* Onboarding */
+.theme-career .onboarding {
+  min-height: calc(100vh - 70px);
+}
+
+.theme-career .onboarding-wrap {
+  max-width: 740px;
+  margin: auto;
+  padding: 49px 25px 40px;
+}
+
+.theme-career .onboarding h1 {
+  font-size: clamp(30px, 5vw, 45px);
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+}
+
+.theme-career .upload {
+  border: 1px dashed #aab8a6;
+  padding: 35px 15px;
+  text-align: center;
+}
+
+.theme-career .upload h2 {
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.theme-career .resume {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px;
+}
+
+.theme-career .text-link {
+  background: none;
+  border: 0;
+  color: #49634d;
+  text-decoration: underline;
+  font-size: 12px;
+}
+
+.theme-career .preferences {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px 32px;
+  margin: 30px 0;
+}
+
+.theme-career .preferences fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.theme-career .preferences legend {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+
+.theme-career .hint {
+  font-size: 12px;
+  color: #62695e;
+  margin-bottom: 9px;
+}
+
+.theme-career .field {
+  width: 100%;
+  background: white;
+  border: 1px solid #d6dbd1;
+  border-radius: 7px;
+  padding: 10px 12px;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.theme-career .pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.theme-career .pill {
+  border: 1px solid #c9d2c5;
+  border-radius: 30px;
+  padding: 7px 11px;
+  min-height: 32px;
+  background: transparent;
+  color: #52634e;
+  font-size: 12px;
+}
+
+.theme-career .pill[aria-pressed="true"] {
+  background: #293f30;
+  color: white;
+  border-color: #293f30;
+}
+
+.theme-career input[type="radio"] {
+  accent-color: #293f30;
+  width: 16px;
+  height: 16px;
+}
+
+.theme-career .activation {
+  text-align: center;
+  border-top: 1px solid #dce1d7;
+  padding-top: 30px;
+  margin-top: 32px;
+}
+
+.theme-career .activation h2 {
+  font-size: 31px;
+}
+
+.theme-career .start {
+  width: 100%;
+  position: relative;
+  padding: 22px 35px;
+  font-size: 19px;
+  margin: 20px 0 12px;
+}
+
+.theme-career .start svg {
+  position: absolute;
+  right: 20px;
+}
+
+@media (max-width: 550px) {
+  .theme-career .hero {
+    padding-top: 48px;
+  }
+
+  .theme-career .hero h1 {
+    letter-spacing: -1.5px;
+  }
+
+  .theme-career .site-header {
+    padding: 18px 16px;
+  }
+
+  .theme-career .site-header nav {
+    gap: 10px;
+    font-size: 11px;
+  }
+
+  .theme-career .secondary {
+    padding: 7px;
+  }
+
+  .theme-career .preferences {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .theme-career .onboarding-wrap {
+    padding: 35px 18px;
+  }
+
+  .theme-career .preview {
+    padding: 15px;
+  }
+
+  .theme-career .resume {
+    flex-wrap: wrap;
+  }
+
+  .theme-career .pill {
+    min-height: 44px;
+  }
+
+  .theme-career .start {
+    font-size: 17px;
+  }
+
+  .theme-career .demo-panel {
+    min-height: 340px;
+  }
+}
