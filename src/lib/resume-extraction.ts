@@ -11,7 +11,7 @@ export async function extractResume(file: File) {
   pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
   const task = pdfjs.getDocument({ data: bytes, isEvalSupported: false });
   let worker: Awaited<ReturnType<typeof import("tesseract.js").createWorker>> | undefined;
-  const pages: { text: string; method: "native" | "ocr" }[] = [];
+  const pages: { text: string; method: "native" | "ocr"; items?: { text: string; x: number; y: number; width: number; height: number }[] }[] = [];
   try {
     const pdf = await task.promise;
     if (pdf.numPages > 10) throw new Error("Choose a resume with at most 10 pages.");
@@ -21,7 +21,7 @@ export async function extractResume(file: File) {
         const content = await page.getTextContent();
         const text = content.items.map(item => "str" in item ? item.str + (item.hasEOL ? "\n" : " ") : "").join("").trim();
         if (text.replace(/\s/g, "").length >= 20) {
-          pages.push({ text, method: "native" });
+          pages.push({ text, method: "native", items: content.items.flatMap(item => "str" in item ? [{ text: item.str, x: item.transform[4], y: item.transform[5], width: item.width, height: item.height }] : []) });
           continue;
         }
         const viewport = page.getViewport({ scale: Math.min(2, 2000 / Math.max(page.view[2] - page.view[0], page.view[3] - page.view[1])) });
