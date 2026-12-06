@@ -8,6 +8,7 @@ import {
   type ChangeEvent,
 } from "react";
 import { useRouter } from "next/navigation";
+import { extractResume } from "@/lib/resume-extraction";
 import { careerMetrics } from "@/lib/career-metrics";
 import {
   Upload,
@@ -83,6 +84,7 @@ export function OnboardingForm() {
   const [resume, setResume] = useState<{
     name: string;
     sample: boolean;
+    text?: string;
   } | null>(null);
   const [location, setLocation] = useState("");
   const [work, setWork] = useState<string[]>([]);
@@ -96,21 +98,33 @@ export function OnboardingForm() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
+  const uploadId = useRef(0);
+  const [reading, setReading] = useState(false);
   function loadSample() {
+    uploadId.current++;
+    setReading(false);
+    setProfile(false);
     setResume({ name: "Resume.pdf", sample: true });
     setRoles(sampleRoles.slice(0, 3));
     setError("");
     careerMetrics.resumeSelected("sample");
   }
 
-  function handleUpload(event: ChangeEvent<HTMLInputElement>) {
+  async function handleUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
+    const id = ++uploadId.current;
+    event.target.value = "";
+    setResume(null);
+    setRoles([]);
+    setProfile(false);
+    setError("");
+    setReading(false);
 
     const rejection =
       file.size === 0
         ? "empty"
-        : !/\.(pdf|docx)$/i.test(file.name)
+        : !/\.pdf$/i.test(file.name)
           ? "type"
           : file.size > MAX_FILE_BYTES
             ? "size"
@@ -118,15 +132,21 @@ export function OnboardingForm() {
 
     if (rejection) {
       careerMetrics.resumeRejected(rejection);
-      setError("Choose a non-empty PDF or DOCX file up to 10 MB.");
-      event.target.value = "";
+      setError("Choose a non-empty PDF up to 10 MB.");
       return;
     }
 
-    setResume({ name: file.name, sample: false });
-    setRoles([]);
-    setError("");
-    careerMetrics.resumeSelected("upload");
+    setReading(true);
+    try {
+      const result = await extractResume(file);
+      if (id !== uploadId.current) return;
+      setResume({ name: file.name, sample: false, text: result.text });
+      careerMetrics.resumeSelected("upload");
+    } catch {
+      if (id === uploadId.current) setError("Could not read this PDF resume. Choose another PDF and try again.");
+    } finally {
+      if (id === uploadId.current) setReading(false);
+    }
   }
 
   function addRole() {
@@ -181,7 +201,7 @@ export function OnboardingForm() {
       <input
         ref={fileInput}
         type="file"
-        accept=".pdf,.docx"
+        accept=".pdf"
         onChange={handleUpload}
         className="sr-only"
         tabIndex={-1}
@@ -203,9 +223,10 @@ export function OnboardingForm() {
             className="primary mt-5"
             onClick={() => fileInput.current?.click()}
           >
-            Upload resume
+            {reading ? "Choose another resume" : "Upload resume"}
           </button>
-          <p className="muted text-xs mt-3">PDF or DOCX · Up to 10 MB</p>
+          {reading && <p role="status">Reading your resume…</p>}
+          <p className="muted text-xs mt-3">PDF · Up to 10 MB</p>
           <button
             type="button"
             className="text-link mt-3"
@@ -226,22 +247,22 @@ export function OnboardingForm() {
                 <Check size={14} />
                 {resume.sample
                   ? "Successfully imported (sample)"
-                  : "File selected locally"}
+                  : "Text successfully extracted"}
               </p>
               <p className="muted text-xs mt-1">
                 {resume.sample
                   ? "3 experiences · 4 projects · 18 skills"
-                  : "Parsing is not connected yet"}
+                  : "Extracted locally; semantic parsing pending"}
               </p>
             </div>
-            {resume.sample && (
+            {(
               <button
                 type="button"
                 className="text-link"
                 aria-expanded={profile}
                 onClick={() => setProfile(!profile)}
               >
-                Edit profile
+                {resume.sample ? "Edit profile" : "View extracted text"}
               </button>
             )}
             <button
@@ -253,6 +274,7 @@ export function OnboardingForm() {
             </button>
           </div>
 
+          {profile && !resume.sample && <pre className="detail whitespace-pre-wrap break-words">{resume.text}</pre>}
           {profile && resume.sample && (
             <div className="detail">
               <strong>Sample imported profile</strong>
