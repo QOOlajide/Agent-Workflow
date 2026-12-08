@@ -76,23 +76,6 @@ const envSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.string().default("https://localhost:3000"),
   
   /**
-   * FIRECRAWL_API_KEY - API key for Firecrawl service
-   * 
-   * WHAT: Authentication key for making Firecrawl API requests
-   * WHY: Required to scrape websites using Firecrawl
-   * HOW: Set in .env.local file (get from https://firecrawl.dev)
-   * 
-   * FORMAT: Must start with "fc-" (Firecrawl's key prefix)
-   * SECURITY: Server-side only (no NEXT_PUBLIC_ prefix)
-   * SOURCE: .env.local file
-   * VALIDATION: 
-   *   - Must be a string
-   *   - Must start with "fc-" (Firecrawl's standard prefix)
-   *   - Custom error message if validation fails
-   */
-  FIRECRAWL_API_KEY: z.string().startsWith("fc-", "API key must start with 'fc-'"),
-  
-  /**
    * OPENAI_API_KEY - OpenAI API authentication key
    * 
    * WHAT: API key for authenticating with OpenAI's API
@@ -182,12 +165,6 @@ const validateEnv = () => {
       // EXAMPLE: "http://localhost:3000" or "https://yourapp.com"
       NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
       
-      // WHAT: Firecrawl API authentication key
-      // SOURCE: .env.local file
-      // EXAMPLE: "fc-abc123xyz..."
-      // SECURITY: Server-side only (never exposed to browser)
-      FIRECRAWL_API_KEY: process.env.FIRECRAWL_API_KEY,
-      
       // WHAT: OpenAI API authentication key
       // SOURCE: .env.local file
       // EXAMPLE: "sk-abc123xyz..."
@@ -236,7 +213,7 @@ const validateEnv = () => {
     // WHAT: Return the validated, typed environment object
     // WHY: Consumers get type-safe access to config
     // HOW: TypeScript knows the exact shape and types of this object
-    // USAGE: import { env } from "@/config/env"; then env.FIRECRAWL_API_KEY
+    // USAGE: import { env } from "@/config/env"; then env.OPENAI_API_KEY
     return parsed;
     
   } catch (error) {
@@ -250,7 +227,7 @@ const validateEnv = () => {
     if (error instanceof z.ZodError) {
       // WHAT: Extract names of variables that failed validation
       // WHY: Tells developer exactly which variables are missing/invalid
-      // HOW: Map over Zod errors and join path segments (e.g., ["FIRECRAWL_API_KEY"])
+      // HOW: Map over Zod errors and join path segments (e.g., ["OPENAI_API_KEY"])
       const missingVars = error.errors.map(err => err.path.join("."));
       
       // WHAT: Log the validation error with details
@@ -287,12 +264,12 @@ const validateEnv = () => {
  * 
  * EXECUTION: Runs immediately when this module is imported (top-level)
  * BEHAVIOR: Throws error if validation fails (app won't start)
- * USAGE: import { env } from "@/config/env"; then use env.FIRECRAWL_API_KEY
+ * USAGE: import { env } from "@/config/env"; then use env.OPENAI_API_KEY
  * 
  * TYPE SAFETY: TypeScript knows exact shape of this object:
  * - env.NODE_ENV: string
  * - env.NEXT_PUBLIC_APP_URL: string  
- * - env.FIRECRAWL_API_KEY: string (validated to start with "fc-")
+ * - env.OPENAI_API_KEY: string (validated to start with "sk-")
  */
 export const env = validateEnv();
 
@@ -317,42 +294,18 @@ export const env = validateEnv();
  *                                ↓
  *                        Log Error → Throw Error → App Fails to Start
  *                                                          ↓
- *                                              Developer Sees: "❌ Invalid environment 
- *                                              variables: FIRECRAWL_API_KEY. Please 
- *                                              check your .env file"
+ *                                              Developer Sees which env vars failed
  * 
  * USAGE EXAMPLE:
  * 
- *   // In any file:
  *   import { env } from "@/config/env";
- *   
- *   // Type-safe access to validated config:
- *   const apiKey = env.FIRECRAWL_API_KEY;  // TypeScript knows this is a string
+ *   const openaiKey = env.OPENAI_API_KEY;
  *   const appUrl = env.NEXT_PUBLIC_APP_URL;
- *   
- *   // If FIRECRAWL_API_KEY was missing/invalid, app wouldn't have started
  * 
  * BENEFITS:
  * 1. Fail Fast: Invalid config stops app at startup (not at runtime)
  * 2. Type Safety: TypeScript knows exact shape of env object
- * 3. Validation: Checks format (e.g., API key must start with "fc-")
+ * 3. Validation: Checks format (e.g., API key must start with "sk-")
  * 4. Clear Errors: Developer knows exactly what's wrong
  * 5. Centralized: All env access goes through this single source
- * 6. Documentation: Schema serves as config documentation
- * 
- * ADDING NEW VARIABLES:
- * 1. Add to .env.local file
- * 2. Add to envSchema with validation rules
- * 3. Add to env object in validateEnv()
- * 4. TypeScript will now know about the new variable
- * 
- * EXAMPLE:
- *   // In envSchema:
- *   OPENAI_API_KEY: z.string().startsWith("sk-"),
- *   
- *   // In validateEnv():
- *   OPENAI_API_KEY: process.env.OPENAI_API_KEY,
- *   
- *   // Usage:
- *   env.OPENAI_API_KEY  // TypeScript knows this exists and is a string
  */

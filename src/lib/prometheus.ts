@@ -174,14 +174,14 @@ type RouteHandler = (request: Request) => Promise<Response>;
  * 4. Increments http_requests_total with {method, route, status_code}
  * 5. If status code >= 500, also increments http_request_errors_total
  *
- * @param route - Static route label (e.g., "/api/firecrawl/scrape")
+ * @param route - Static route label (e.g., "/api/workflow/ingest")
  * @param handler - The route handler function to wrap
  * @returns Wrapped handler with metrics instrumentation
  *
  * @example
  * ```typescript
  * export const POST = withMetrics(
- *   "/api/firecrawl/scrape",
+ *   "/api/workflow/ingest",
  *   async (request: Request) => {
  *     // ... handler logic ...
  *     return NextResponse.json({ success: true }, { status: 200 });
@@ -239,7 +239,7 @@ export function withMetrics(route: string, handler: RouteHandler): RouteHandler 
  * Records the start of a workflow execution.
  * Call this when a workflow begins.
  *
- * @param workflowType - Type of workflow (e.g., "firecrawl", "openai")
+ * @param workflowType - Type of workflow (e.g., "ingest", "openai")
  * @returns Timer object to call when workflow completes
  */
 export function startWorkflowTimer(workflowType: string): () => void {

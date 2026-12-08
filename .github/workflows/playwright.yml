@@ -10,9 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # src/config/env.ts validates these during `next build`, which the
-      # Playwright webServer runs. No test calls these APIs, so placeholders
-      # with the required prefixes are enough.
-      FIRECRAWL_API_KEY: fc-ci-placeholder
+      # Playwright webServer runs. No test calls these APIs, so a placeholder
+      # with the required prefix is enough.
       OPENAI_API_KEY: sk-ci-placeholder
     steps:
     - uses: actions/checkout@v4

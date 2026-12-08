@@ -140,7 +140,6 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 
       - name: Run Lighthouse CI

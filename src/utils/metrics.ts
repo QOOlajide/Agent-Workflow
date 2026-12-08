@@ -290,7 +290,7 @@ class MetricsCollector {
    * Export comprehensive metrics
    */
   export() {
-    const endpoints = ["/api/openai/chat", "/api/firecrawl/scrape"];
+    const endpoints = ["/api/openai/chat", "/api/workflow/ingest"];
     const endpointStats: Record<string, ReturnType<typeof this.getStats>> = {};
 
     for (const endpoint of endpoints) {

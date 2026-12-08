@@ -45,20 +45,21 @@ export default function () {
   responseTime.add(metricsResponse.timings.duration);
   successRate.add(success ? 1 : 0);
 
-  // Also test the scrape endpoint occasionally
+  // Also hit ingest with pasted job text occasionally
   if (Math.random() < 0.2) {
-    // 20% of requests
-    const scrapeResponse = http.post(
-      `${BASE_URL}/api/firecrawl/scrape`,
-      JSON.stringify({ url: "https://example.com" }),
+    const ingestResponse = http.post(
+      `${BASE_URL}/api/workflow/ingest`,
+      JSON.stringify({
+        text: "Software Engineer\nExample Co\nRemote\nBuild APIs with TypeScript.",
+      }),
       { headers: { "Content-Type": "application/json" }, timeout: "30s" }
     );
 
-    check(scrapeResponse, {
-      "scrape status 200": (r) => r.status === 200,
+    check(ingestResponse, {
+      "ingest status 200": (r) => r.status === 200,
     });
 
-    responseTime.add(scrapeResponse.timings.duration);
+    responseTime.add(ingestResponse.timings.duration);
   }
 
   sleep(0.1); // Small delay
