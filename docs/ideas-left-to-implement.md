@@ -34,3 +34,7 @@ Reduce manual application AND networking effort. The two workflows should share 
 ## Status
 
 Backlog only. No implementation, integrations, or competitor verification performed. Current discovery work remains the immediate priority. Branch: feat/discovery-database.
+
+## Application automation reference
+
+User-designated source: https://github.com/devmicah/ApplyOnce. Inspect its README, implementation, tests and license before designing the adaptive browser application workflow. Verify existing capabilities and gaps, especially prior-answer reuse and feedback, before building custom components. Repository contents have not yet been verified; this is a designated reference, not a decision to copy code or adopt its stack.
