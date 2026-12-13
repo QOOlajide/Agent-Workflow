@@ -16,7 +16,7 @@ export const boardKey = (b: Board) => [b.ats,b.region ?? "us",b.slug].join(":");
 export const pollIntervalMs = (b: Board) => (b.priority ? 3 : 15)*60_000;
 export function endpoint(b: Board): string {
   const s = encodeURIComponent(b.slug);
-  if (b.ats === "greenhouse") return `https://boards-api.greenhouse.io/v1/boards/${s}/jobs?content=true`;
+  if (b.ats === "greenhouse") return `https://boards-api.greenhouse.io/v1/boards/${s}/jobs`;
   if (b.ats === "lever") return `https://api.${b.region === "eu" ? "eu." : ""}lever.co/v0/postings/${s}?mode=json`;
   return `https://api.ashbyhq.com/posting-api/job-board/${s}`;
 }
@@ -36,7 +36,7 @@ export function normalize(b: Board, raw: unknown, fetchedAt = new Date().toISOSt
     if (!externalId || !title || !link) throw new Error("Missing required job fields");
     const location = str(b.ats === "greenhouse" ? (j.location ? obj(j.location).name : null) : b.ats === "lever" ? categories.location : j.location);
     const workplace = str(j.workplaceType)?.toLowerCase();
-    return {id:boardKey(b)+":"+externalId,source:b.ats,slug:b.slug,externalId,company:b.company ?? b.slug,title,location,remote:typeof j.isRemote === "boolean" ? j.isRemote : workplace === "remote" ? true : workplace === "on-site" || workplace === "hybrid" ? false : null,url:link,applyUrl:url(j.applyUrl),description:str(b.ats === "greenhouse" ? j.content : j.descriptionPlain),postedAt:date(b.ats === "lever" ? j.createdAt : b.ats === "ashby" ? j.publishedAt : null),updatedAt:date(b.ats === "greenhouse" ? j.updated_at : null),fetchedAt,raw:r};
+    return {id:boardKey(b)+":"+externalId,source:b.ats,slug:b.slug,externalId,company:str(j.company_name) ?? b.company ?? b.slug,title,location,remote:typeof j.isRemote === "boolean" ? j.isRemote : workplace === "remote" ? true : workplace === "on-site" || workplace === "hybrid" ? false : null,url:link,applyUrl:url(j.applyUrl),description:str(b.ats === "greenhouse" ? j.content : j.descriptionPlain),postedAt:date(b.ats === "greenhouse" ? j.first_published : b.ats === "lever" ? j.createdAt : b.ats === "ashby" ? j.publishedAt : null),updatedAt:date(b.ats === "greenhouse" ? j.updated_at : null),fetchedAt,raw:r};
   });
 }
 export async function collect(b: Board, request: typeof fetch = fetch): Promise<Job[]> {
